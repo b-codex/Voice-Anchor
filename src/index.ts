@@ -100,6 +100,15 @@ client.on(Events.GuildCreate, async (guild) => {
     }
 });
 
+client.on(Events.GuildDelete, (guild) => {
+    console.log(`Left or was removed from server: ${guild.name} (${guild.id})`);
+    const connection = getVoiceConnection(guild.id);
+    if (connection) {
+        connection.destroy();
+        console.log(`Destroyed voice connection for ${guild.id}.`);
+    }
+});
+
 client.on(Events.InteractionCreate, async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
 
@@ -135,6 +144,13 @@ client.on(Events.InteractionCreate, async (interaction) => {
                 content: 'I do not have permission to connect to that voice channel.',
             });
             return;
+        }
+
+        // Destroy any existing connection for this guild before creating a new one.
+        // Prevents orphaned voice connections and duplicate event listeners.
+        const existing = getVoiceConnection(interaction.guild.id);
+        if (existing) {
+            existing.destroy();
         }
 
         joinVoiceChannel({

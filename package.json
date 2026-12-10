@@ -1,6 +1,6 @@
 {
   "name": "Voice Anchor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Discord persistent voice bot that joins a voice channel with /connect and stays parked there indefinitely until /disconnect.",
   "main": "dist/index.js",
   "scripts": {

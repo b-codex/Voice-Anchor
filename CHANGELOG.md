@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Memory leak: orphaned voice connections** — `/connect` now destroys any existing voice connection for the guild before creating a new one, preventing orphaned connections and duplicate `Disconnected` event listeners from accumulating on repeated connects
+- **Memory leak: guild removal cleanup** — added `guildDelete` event listener that destroys the voice connection when the bot is kicked or removed from a server, preventing lingering connections in servers the bot is no longer in
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
