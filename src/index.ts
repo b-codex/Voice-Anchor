@@ -81,12 +81,16 @@ client.once(Events.ClientReady, async (readyClient) => {
 
     await readyClient.user.setPresence({
         activities: [
+            // {
+            //     name: 'ah ah ah ah staying alive. staying alive..',
+            //     type: ActivityType.Listening,
+            // },
             {
-                name: 'ah ah ah ah staying alive. staying alive..',
-                type: ActivityType.Listening,
+                name: 'most likely sleeping 💤💤💤',
+                type: ActivityType.Watching,
             },
         ],
-        status: 'online',
+        status: 'dnd',
     });
 });
 
