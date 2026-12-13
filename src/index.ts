@@ -176,7 +176,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
         try {
             await entersState(connection, VoiceConnectionStatus.Ready, 10_000);
-            await interaction.editReply(`Connected to <#${channel.id}> and staying active.`);
+            await interaction.editReply(`Connected to <#${channel.id}>. Don't be too loud cuz I'm sleeping 😴😏`);
         } catch {
             await interaction.editReply({
                 content: 'I do not have permission to connect to that voice channel.',
