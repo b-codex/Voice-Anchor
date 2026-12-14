@@ -1,19 +1,28 @@
 # Voice Anchor
 
-A Discord persistent voice bot built with TypeScript and Node.js. It joins a voice channel with `/connect` and stays parked there indefinitely—even if everyone else disconnects—until you run `/disconnect`.
+A Discord persistent voice bot built with TypeScript and Node.js. It joins a voice channel with `/connect` and stays parked there indefinitely—even if everyone else disconnects—until you run `/disconnect`. It can also play music from YouTube, Spotify, and SoundCloud links with a per-server queue.
 
 ## Features
 
 - `/connect <channel>` — Join a voice or stage channel and stay connected.
-- `/disconnect` — Leave the current voice channel.
+- `/disconnect` — Leave the current voice channel and clear the queue.
+- `/play <link>` — Play audio from a YouTube, Spotify, or SoundCloud link (source is detected automatically from the link). YouTube and Spotify playlists queue every track and auto-advance when a track ends; SoundCloud playlists play their first track only.
+- `/pause` — Pause the current playback.
+- `/resume` — Resume paused playback.
+- `/next` — Play the next queued track.
+- `/previous` — Replay the previous track.
+- `/queue` — Show the now-playing track and upcoming queue.
+- `/help` — Show available commands.
+- Now-playing messages show track titles (Spotify/SoundCloud metadata preferred; YouTube titles cleaned of official-video suffixes) instead of links.
 - Auto-reconnect on brief Discord voice drops.
 - Guild-scoped slash commands (instant registration) via `GUILD_ID`.
 - Strict TypeScript, ESLint, and Prettier enforced.
 
 ## Requirements
 
-- Node.js v18 or newer
+- Node.js 24.15 or newer (required by `@distube/ytdl-core`)
 - pnpm (recommended) or npm
+- No system FFmpeg required — audio transcoding uses the bundled `ffmpeg-static` binary (build approved in `pnpm-workspace.yaml`)
 - A Discord account with Administrator/Manage Server permissions on a server
 
 ## Quick Start
@@ -37,13 +46,13 @@ A Discord persistent voice bot built with TypeScript and Node.js. It joins a voi
    - Create a new application at https://discord.com/developers/applications
    - Copy the **Application ID** → `CLIENT_ID`
    - Go to **Bot** → reset/copy the **Token** → `DISCORD_TOKEN`
-   - Go to **OAuth2 → URL Generator**, select scopes `bot` + `applications.commands`, and permissions `View Channels` + `Connect`
+   - Go to **OAuth2 → URL Generator**, select scopes `bot` + `applications.commands`, and permissions `View Channels` + `Connect` + `Speak`
    - Use the generated URL to invite the bot to your server
 
 4. Get your server ID (optional): enable **Developer Mode** in Discord, right-click your server icon, and copy **Server ID** → `GUILD_ID`.
 
    - **With `GUILD_ID`**: Slash commands appear instantly in that one server.
-   - **Without `GUILD_ID`**: Commands register globally across all servers (can take up to 1 hour). When the bot joins a **new** server, commands register automatically and appear immediately (via the `guildCreate` event), so you don't need to wait.
+    - **Without `GUILD_ID`**: Commands register globally across all servers (can take up to 1 hour to appear). On restart, the bot clears all existing global and guild-scoped commands first, then re-registers with the latest command definitions — so command updates apply cleanly without duplicates.
 
 5. Run the bot:
 
@@ -51,7 +60,7 @@ A Discord persistent voice bot built with TypeScript and Node.js. It joins a voi
    pnpm start
    ```
 
-   Then use `/connect` and `/disconnect` in any text channel of your server.
+   Then use `/connect`, followed by `/play <link>` with a YouTube, Spotify, or SoundCloud link, in any text channel of your server. Run `/help` in Discord for the full command list.
 
 ## Scripts
 
@@ -90,6 +99,7 @@ Voice Anchor/
 ├── tsconfig.json         # TypeScript configuration
 ├── package.json
 ├── pnpm-lock.yaml
+├── pnpm-workspace.yaml   # pnpm build approvals (ffmpeg-static)
 ├── README.md
 ├── agent.md              # AI agent working notes
 └── project.md            # Technical design and extending guide

@@ -1,15 +1,32 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
-
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Fixed
-- **Memory leak: orphaned voice connections** — `/connect` now destroys any existing voice connection for the guild before creating a new one, preventing orphaned connections and duplicate `Disconnected` event listeners from accumulating on repeated connects
-- **Memory leak: guild removal cleanup** — added `guildDelete` event listener that destroys the voice connection when the bot is kicked or removed from a server, preventing lingering connections in servers the bot is no longer in
+- **Duplicate slash commands** — removed the `guildCreate` handler that re-registered commands for every server on startup (which ran alongside `ClientReady`, causing each command to appear twice in the command panel). Commands now register once in a single scope (global or guild). On startup, all existing global and guild-scoped commands are cleared before re-registering with the latest definitions, so stale/duplicate commands are removed.
+- **`/next` double-consumption** — the queue entry is now removed (`shift`) before `playUrl` is called, so if `advanceQueue` triggers on player state change the same track isn't consumed twice.
+- **`state.currentUrl` → `state.current`** — fixed property name mismatch where playback code referenced `currentUrl` but the `GuildQueueState` interface uses `current`.
+- **Spotify playback without API credentials** — Spotify track metadata is now resolved from the public track page/oEmbed instead of the authorized Spotify API, so no Spotify credentials or `play-dl` authorization setup are required.
+- **SoundCloud preview/404 playback failures** — Spotify and SoundCloud links now resolve to matching YouTube audio instead of streaming SoundCloud results, which are often 30-second previews or protected streams that return 404 or stop after ~20 seconds.
+- **Playback stopping after the first track** — the queue now auto-advances when a track ends naturally, moving the finished track into history.
+- **Auto-next "Now playing" message** — when `advanceQueue` starts the next track automatically (after the current one ends), it sends a `"Now playing: ..."` message to the same text channel where `/play` was invoked, so users see what's playing without needing to run `/play` again.
+- **Spotify playlist startup delay** — `/play` on a Spotify playlist/album now resolves and starts playing the first track immediately (~2 HTTP requests), then resolves the remaining tracks in the background and adds them to the queue as they complete. Previously every track was resolved sequentially before any playback started, taking minutes for large playlists.
+
+### Added
+- Music queue commands: `/play`, `/pause`, `/resume`, `/next`, `/previous`, `/queue`, `/help`
+- Link-only `/play` with automatic source detection for YouTube, Spotify, and SoundCloud links (no platform option)
+- Playlist queueing: YouTube playlists queue every video, Spotify playlists/albums queue every embedded track (up to 50), and SoundCloud playlists play their first track only
+- Auto-advance to the next queued track when playback ends, with per-guild history tracking for `/previous`
+- Titled now-playing messages and `/queue` listing (Spotify/SoundCloud metadata titles preferred; YouTube titles cleaned of official-video suffixes)
+- Per-guild playback state and history tracking (`GuildQueueState` with titled `QueueEntry` items)
+- YouTube, Spotify, and SoundCloud link resolution and streaming via `@distube/ytdl-core`, with audio transcoding via the bundled `ffmpeg-static` binary; `play-dl` is retained only for SoundCloud metadata
+- Startup voice dependency report (`generateDependencyReport`) and player state-change logging for diagnosing voice/ffmpeg issues
 
 ## [1.0.0] - 2026-12-11
 
